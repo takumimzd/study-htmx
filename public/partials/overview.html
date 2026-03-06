@@ -1,0 +1,169 @@
+<div class="page-header">
+  <h1>📖 htmxとは？</h1>
+  <p class="subtitle">Hypermedia As The Engine Of Application State</p>
+</div>
+
+<div class="info-box">
+  htmxは、HTML属性だけでAjax・WebSocket・SSEを扱えるようにする軽量ライブラリです。JavaScriptをほとんど書かずに、インタラクティブなWebアプリを構築できます。
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>🚀 htmxの特徴</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>特徴</th>
+          <th>説明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HTMLファースト</strong></td>
+          <td>JavaScriptを書かずにHTML属性だけでインタラクションを記述</td>
+        </tr>
+        <tr>
+          <td><strong>軽量</strong></td>
+          <td>gzip後 約14KB。依存ライブラリなし</td>
+        </tr>
+        <tr>
+          <td><strong>HTMLフラグメント</strong></td>
+          <td>サーバーがHTMLを返す。JSONのパースやDOMの組み立て不要</td>
+        </tr>
+        <tr>
+          <td><strong>HATEOAS準拠</strong></td>
+          <td>ハイパーメディア駆動でRESTの本来の姿に近い設計</td>
+        </tr>
+        <tr>
+          <td><strong>SSR親和性</strong></td>
+          <td>Go/Python/Ruby等どんなサーバー言語とも相性がよい</td>
+        </tr>
+        <tr>
+          <td><strong>段階的導入可能</strong></td>
+          <td>既存のHTMLに少しずつ追加できる</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>⚡ 他フレームワークとの比較</h2></div>
+  <div class="card-body">
+    <div class="compare-grid">
+      <div class="compare-item highlight">
+        <h3 style="color:#667eea">htmx</h3>
+        <ul>
+          <li>HTML属性で記述</li>
+          <li>サーバーがHTMLを返す</li>
+          <li>学習コスト: 低</li>
+          <li>バンドルサイズ: 極小</li>
+          <li>SEO: 優れている</li>
+          <li>SPA: 非対応</li>
+          <li>対象: MPA / 従来型Web</li>
+        </ul>
+      </div>
+      <div class="compare-item">
+        <h3>React / Vue</h3>
+        <ul>
+          <li>JSで全て記述</li>
+          <li>サーバーはJSONを返す</li>
+          <li>学習コスト: 高</li>
+          <li>バンドルサイズ: 大</li>
+          <li>SEO: 要工夫(SSR)</li>
+          <li>SPA: 対応</li>
+          <li>対象: 複雑なSPA</li>
+        </ul>
+      </div>
+      <div class="compare-item">
+        <h3>Alpine.js</h3>
+        <ul>
+          <li>HTML属性+JS記述</li>
+          <li>クライアント状態管理</li>
+          <li>学習コスト: 低〜中</li>
+          <li>バンドルサイズ: 小</li>
+          <li>SEO: 比較的良い</li>
+          <li>SPA: 部分対応</li>
+          <li>対象: 小規模SPA</li>
+        </ul>
+      </div>
+      <div class="compare-item">
+        <h3>Vanilla JS</h3>
+        <ul>
+          <li>純粋なJS</li>
+          <li>自由度が高い</li>
+          <li>学習コスト: 中</li>
+          <li>バンドルサイズ: 0</li>
+          <li>SEO: 良い</li>
+          <li>SPA: 自前実装</li>
+          <li>対象: カスタム用途</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>🎯 htmxが向いているサービス</h2></div>
+  <div class="card-body">
+    <div class="card-grid">
+      <div style="background:#f0fff4;border-radius:10px;padding:20px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">🏢</div>
+        <strong>管理画面・ダッシュボード</strong>
+        <p style="font-size:0.85rem;color:#4a5568;margin-top:6px">CRUD操作が中心。フォーム送信、一覧更新などが多い</p>
+      </div>
+      <div style="background:#ebf8ff;border-radius:10px;padding:20px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">🛒</div>
+        <strong>ECサイト</strong>
+        <p style="font-size:0.85rem;color:#4a5568;margin-top:6px">カートへの追加、在庫チェック、フィルタリングに最適</p>
+      </div>
+      <div style="background:#fffbeb;border-radius:10px;padding:20px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">📝</div>
+        <strong>CMSブログ</strong>
+        <p style="font-size:0.85rem;color:#4a5568;margin-top:6px">コメント投稿、いいね、無限スクロールなど</p>
+      </div>
+      <div style="background:#fff5f5;border-radius:10px;padding:20px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">📊</div>
+        <strong>データ可視化</strong>
+        <p style="font-size:0.85rem;color:#4a5568;margin-top:6px">サーバーサイドレンダリングのグラフ・テーブル更新</p>
+      </div>
+      <div style="background:#faf5ff;border-radius:10px;padding:20px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">🤖</div>
+        <strong>AIストリーミング応答</strong>
+        <p style="font-size:0.85rem;color:#4a5568;margin-top:6px">SSEでAIのテキスト生成をリアルタイム表示</p>
+      </div>
+      <div style="background:#f0f4ff;border-radius:10px;padding:20px;">
+        <div style="font-size:1.5rem;margin-bottom:8px;">🌐</div>
+        <strong>マルチページアプリ(MPA)</strong>
+        <p style="font-size:0.85rem;color:#4a5568;margin-top:6px">既存MPAにSPA的な体験を部分的に追加</p>
+      </div>
+    </div>
+    <div class="info-box warning" style="margin-top:20px">
+      <strong>不向きな用途:</strong> 複雑なクライアント状態管理、リアルタイムコラボ編集、ゲーム、オフライン対応が必要なアプリなどはReact/Vueが適しています
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>🔑 コアコンセプト</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">htmxの設計思想は <strong>Hypermedia As The Engine Of Application State (HATEOAS)</strong> です。状態はURLとサーバーが持ち、クライアントはHTMLを受け取るだけです。</p>
+    <pre><code>&lt;!-- 従来のReact的アプローチ --&gt;
+fetch('/api/users')
+  .then(r => r.json())
+  .then(data => {
+    // JSONをパースしてDOMを構築...
+    data.users.forEach(u => renderUser(u))
+  })
+
+&lt;!-- htmxのアプローチ (HTML属性のみ) --&gt;
+&lt;button hx-get="/users" hx-target="#result"&gt;
+  ユーザー一覧を取得
+&lt;/button&gt;
+&lt;div id="result"&gt;&lt;/div&gt;
+&lt;!-- サーバーはHTMLフラグメントを返す --&gt;</code></pre>
+    <div class="info-box success">
+      <strong>ポイント:</strong> サーバーはHTMLを返します。JSONのパースやDOMの手動構築が不要です。これがhtmxの最大の特徴です。
+    </div>
+  </div>
+</div>

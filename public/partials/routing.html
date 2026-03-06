@@ -1,0 +1,238 @@
+<div class="page-header">
+  <h1>🗺️ htmxのルーティング解説</h1>
+  <p class="subtitle">hx-push-url と History API を使ったSPA風ナビゲーション</p>
+</div>
+
+<div class="info-box">
+  htmxは従来のMPAを「SPA風」に動かすためのルーティング機能を持っています。<strong>hx-push-url</strong> でブラウザのURL履歴を操作し、戻る/進むボタンも正しく動作させられます。
+</div>
+
+<!-- ========== 概要 ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔑 ルーティングの仕組み</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">このサイト自体がhtmxルーティングを使っています。左側のナビゲーションをクリックしたとき何が起きているか見てみましょう。</p>
+    <div class="routing-diagram">
+<span style="color:#68d391">1. ユーザーがリンクをクリック</span>
+   ↓
+<span class="arrow">→</span> &lt;a hx-get="/partials/overview"
+      hx-target="#page-content"
+      hx-push-url="/overview"  <span style="color:#f6ad55">← URLを /overview に変更</span>
+      hx-swap="innerHTML"&gt;
+        htmxとは
+   &lt;/a&gt;
+   ↓
+<span style="color:#68d391">2. htmxが GET /partials/overview を送信</span>
+   ↓
+<span style="color:#68d391">3. サーバーがHTMLフラグメントを返す</span>
+   ↓
+<span style="color:#68d391">4. #page-content の innerHTML を置換</span>
+   ↓
+<span style="color:#68d391">5. history.pushState('/overview') でURLを変更</span>
+   ↓
+<span style="color:#f6ad55">⇦ ブラウザの戻るボタン → popstate イベント → 再度リクエスト</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== hx-push-url ========== -->
+<div class="card">
+  <div class="card-header"><h2>📌 hx-push-url の使い方</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- 基本: URLを指定 --&gt;
+&lt;button hx-get="/content"
+        hx-push-url="/content"&gt;
+  コンテンツへ
+&lt;/button&gt;
+
+&lt;!-- true: リクエストURLをそのまま使用 --&gt;
+&lt;button hx-get="/page/1"
+        hx-push-url="true"&gt;
+  ページ1
+&lt;/button&gt;
+
+&lt;!-- false: URL変更なし (デフォルト) --&gt;
+&lt;button hx-get="/partial"
+        hx-push-url="false"&gt;
+  部分更新のみ
+&lt;/button&gt;</code></pre>
+
+    <table class="table" style="margin-top:16px">
+      <thead>
+        <tr><th>値</th><th>動作</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="inline-code">"/path"</span></td><td>指定したパスをURLに設定</td></tr>
+        <tr><td><span class="inline-code">true</span></td><td>hx-get/post等のURLをそのまま履歴に追加</td></tr>
+        <tr><td><span class="inline-code">false</span></td><td>URL変更なし (デフォルト)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== hx-replace-url ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔄 hx-replace-url (履歴を置換)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- hx-push-url は history.pushState (新規追加)
+     hx-replace-url は history.replaceState (置換) --&gt;
+
+&lt;button hx-get="/search?q=apple"
+        hx-replace-url="/search?q=apple"&gt;
+  検索 (履歴を置き換え)
+&lt;/button&gt;</code></pre>
+    <div class="info-box">
+      <strong>使い分け:</strong><br>
+      - <span class="inline-code">hx-push-url</span>: 新しいページへ遷移 (戻るボタンで前に戻れる)<br>
+      - <span class="inline-code">hx-replace-url</span>: 現在のページを別URLに置き換え (フィルタリング、検索など)
+    </div>
+  </div>
+</div>
+
+<!-- ========== popstate / 戻るボタン ========== -->
+<div class="card">
+  <div class="card-header"><h2>⬅️ 戻る/進むボタンの対応</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">htmxは <span class="inline-code">hx-push-url</span> 使用時にページの内容をキャッシュします。戻るボタン押下時には <span class="inline-code">popstate</span> イベントが発火し、キャッシュから復元します。</p>
+    <pre><code>&lt;!-- htmxは自動でキャッシュ・復元 --&gt;
+&lt;!-- ただし複雑なSPAの場合はJSで補完する --&gt;
+
+window.addEventListener('popstate', function(e) {
+  const path = location.pathname;
+
+  // パスに対応するナビゲーションを特定してクリック
+  const navMap = {
+    '/overview': '#nav-overview',
+    '/syntax':   '#nav-syntax',
+    '/ui':       '#nav-ui',
+    '/routing':  '#nav-routing',
+  };
+  const navEl = document.querySelector(navMap[path]);
+  if (navEl) navEl.click();
+});
+
+// このサイトも上記の実装で戻る/進むに対応しています
+// index.html の window.addEventListener('popstate', ...) を参照</code></pre>
+    <div class="info-box success">
+      <strong>このサイトで試してみよう:</strong> 左のナビゲーションを複数クリックした後、ブラウザの「戻る」ボタンを押してみてください。URLとコンテンツが正しく変わります。
+    </div>
+  </div>
+</div>
+
+<!-- ========== サーバーサイドのルーティング ========== -->
+<div class="card">
+  <div class="card-header"><h2>🖥️ サーバーサイドの対応</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:12px">ページを直接アクセス (例: <span class="inline-code">http://localhost:3000/overview</span>) したときも正しく動作するよう、サーバー側でも対応が必要です。</p>
+    <pre><code>// Express.js の例 (server.js)
+
+// パーシャルHTML を返すエンドポイント
+app.get('/partials/:page', (req, res) => {
+  const { page } = req.params;
+  // HTMLフラグメントを返す
+  res.sendFile(`./public/partials/${page}.html`);
+});
+
+// 直接URLアクセス時はindex.htmlを返す
+// → htmxがコンテンツをロードする
+app.get('/:page', (req, res) => {
+  res.sendFile('./public/index.html');
+  // フロントのpopstate等でパスに合ったコンテンツを読み込む
+});
+
+// --- Go (gin) の例 ---
+r.GET("/partials/:page", func(c *gin.Context) {
+    page := c.Param("page")
+    c.File("./public/partials/" + page + ".html")
+})
+
+// --- Python (FastAPI) の例 ---
+@app.get("/partials/{page}")
+async def get_partial(page: str):
+    return FileResponse(f"./public/partials/{page}.html")</code></pre>
+  </div>
+</div>
+
+<!-- ========== htmx-boost によるルーティング ========== -->
+<div class="card">
+  <div class="card-header"><h2>🚀 hx-boost によるシンプルなルーティング</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">最もシンプルなルーティング方法は <span class="inline-code">hx-boost="true"</span> をbodyに付けることです。</p>
+    <pre><code>&lt;!-- body に hx-boost="true" を付けると... --&gt;
+&lt;body hx-boost="true"&gt;
+
+  &lt;!-- すべての &lt;a&gt; タグが自動でAjax遷移になる --&gt;
+  &lt;nav&gt;
+    &lt;a href="/"&gt;ホーム&lt;/a&gt;
+    &lt;a href="/about"&gt;About&lt;/a&gt;
+    &lt;a href="/contact"&gt;Contact&lt;/a&gt;
+  &lt;/nav&gt;
+
+  &lt;!-- サーバーは通常のHTMLページを返す --&gt;
+  &lt;!-- htmxが &lt;body&gt; だけを取り出して置換する --&gt;
+
+&lt;/body&gt;</code></pre>
+    <div class="info-box warning">
+      <strong>hx-boost の動作:</strong> リンクをクリックするとページ全体をリロードせず、レスポンスの<span class="inline-code">&lt;body&gt;</span>だけを現在の<span class="inline-code">&lt;body&gt;</span>に置換します。URLも正しく更新されます。
+    </div>
+    <table class="table" style="margin-top:16px">
+      <thead><tr><th>方法</th><th>複雑さ</th><th>向いている用途</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="inline-code">hx-boost</span></td>
+          <td><span class="table tag">簡単</span></td>
+          <td>既存MPAのSPA化</td>
+        </tr>
+        <tr>
+          <td><span class="inline-code">hx-get + hx-push-url</span></td>
+          <td><span class="table tag">中程度</span></td>
+          <td>部分更新+URLルーティング</td>
+        </tr>
+        <tr>
+          <td><span class="inline-code">htmx + Alpine.js</span></td>
+          <td><span class="table tag">やや複雑</span></td>
+          <td>クライアント状態管理も必要な場合</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== このサイトの実装 ========== -->
+<div class="card">
+  <div class="card-header"><h2>💡 このサイトのルーティング実装</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- index.html のナビゲーション --&gt;
+&lt;a class="nav-link"
+   hx-get="/partials/overview"   &lt;!-- ① GETリクエスト先 --&gt;
+   hx-target="#page-content"     &lt;!-- ② レスポンスの挿入先 --&gt;
+   hx-push-url="/overview"       &lt;!-- ③ ブラウザURLを変更 --&gt;
+   hx-swap="innerHTML"           &lt;!-- ④ 中身を置換 --&gt;
+   onclick="setActive(this)"&gt;    &lt;!-- ⑤ アクティブクラスを更新 --&gt;
+  htmxとは
+&lt;/a&gt;
+
+&lt;!-- 初回ロード時に overview を読み込む --&gt;
+&lt;div id="page-content"
+     hx-get="/partials/overview"
+     hx-trigger="load"&gt;
+&lt;/div&gt;
+
+&lt;!-- 戻る/進む対応 --&gt;
+&lt;script&gt;
+window.addEventListener('popstate', () =&gt; {
+  const path = location.pathname.replace('/', '') || 'overview';
+  const map = {
+    overview: 'nav-overview',
+    syntax:   'nav-syntax',
+    ui:       'nav-ui',
+    routing:  'nav-routing'
+  };
+  document.getElementById(map[path])?.click();
+});
+&lt;/script&gt;</code></pre>
+    <div class="info-box success">
+      <strong>まとめ:</strong> htmxのルーティングは <span class="inline-code">hx-push-url</span> でURLを操作し、<span class="inline-code">popstate</span> イベントで戻る/進むに対応するシンプルな仕組みです。サーバーはHTMLフラグメントを返すだけでOKです。
+    </div>
+  </div>
+</div>

@@ -1,0 +1,270 @@
+<div class="page-header">
+  <h1>⚙️ 基本構文・応用</h1>
+  <p class="subtitle">htmxのコア属性と実際に動くデモで学ぶ</p>
+</div>
+
+<!-- ========== コア属性 ========== -->
+<div class="card">
+  <div class="card-header"><h2>📌 コア属性一覧</h2></div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr><th>属性</th><th>役割</th><th>例</th></tr></thead>
+      <tbody>
+        <tr><td><span class="inline-code">hx-get</span></td><td>GETリクエストを送信</td><td><span class="inline-code">hx-get="/api/data"</span></td></tr>
+        <tr><td><span class="inline-code">hx-post</span></td><td>POSTリクエストを送信</td><td><span class="inline-code">hx-post="/api/save"</span></td></tr>
+        <tr><td><span class="inline-code">hx-put</span></td><td>PUTリクエストを送信</td><td><span class="inline-code">hx-put="/api/update/1"</span></td></tr>
+        <tr><td><span class="inline-code">hx-delete</span></td><td>DELETEリクエストを送信</td><td><span class="inline-code">hx-delete="/api/item/1"</span></td></tr>
+        <tr><td><span class="inline-code">hx-target</span></td><td>レスポンスを挿入する要素のCSSセレクタ</td><td><span class="inline-code">hx-target="#result"</span></td></tr>
+        <tr><td><span class="inline-code">hx-swap</span></td><td>挿入方法を指定</td><td><span class="inline-code">hx-swap="innerHTML"</span></td></tr>
+        <tr><td><span class="inline-code">hx-trigger</span></td><td>リクエストのトリガー</td><td><span class="inline-code">hx-trigger="click"</span></td></tr>
+        <tr><td><span class="inline-code">hx-vals</span></td><td>追加パラメータをJSON形式で指定</td><td><span class="inline-code">hx-vals='{"key":"val"}'</span></td></tr>
+        <tr><td><span class="inline-code">hx-push-url</span></td><td>URLを履歴に追加(ルーティング)</td><td><span class="inline-code">hx-push-url="/page"</span></td></tr>
+        <tr><td><span class="inline-code">hx-indicator</span></td><td>ローディング表示要素のセレクタ</td><td><span class="inline-code">hx-indicator="#spinner"</span></td></tr>
+        <tr><td><span class="inline-code">hx-boost</span></td><td>通常リンクをAjax化</td><td><span class="inline-code">hx-boost="true"</span></td></tr>
+        <tr><td><span class="inline-code">hx-include</span></td><td>他の要素の値をリクエストに含める</td><td><span class="inline-code">hx-include="#form"</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== hx-swap の種類 ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔄 hx-swap の種類</h2><span class="badge">重要</span></div>
+  <div class="card-body">
+    <table class="table">
+      <thead><tr><th>値</th><th>動作</th></tr></thead>
+      <tbody>
+        <tr><td><span class="inline-code">innerHTML</span> (デフォルト)</td><td>ターゲット要素の中身を置換</td></tr>
+        <tr><td><span class="inline-code">outerHTML</span></td><td>ターゲット要素ごと置換</td></tr>
+        <tr><td><span class="inline-code">beforebegin</span></td><td>ターゲットの前に挿入</td></tr>
+        <tr><td><span class="inline-code">afterbegin</span></td><td>ターゲットの先頭に挿入</td></tr>
+        <tr><td><span class="inline-code">beforeend</span></td><td>ターゲットの末尾に追加</td></tr>
+        <tr><td><span class="inline-code">afterend</span></td><td>ターゲットの後に挿入</td></tr>
+        <tr><td><span class="inline-code">delete</span></td><td>ターゲット要素を削除</td></tr>
+        <tr><td><span class="inline-code">none</span></td><td>DOM操作なし(副作用のみ)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== デモ1: 基本のGET ========== -->
+<div class="card">
+  <div class="card-header"><h2>🟢 デモ1: 基本の hx-get</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;button hx-get="/api/poll" hx-target="#result1"&gt;
+  サーバー時刻を取得
+&lt;/button&gt;
+&lt;div id="result1"&gt;&lt;/div&gt;</code></pre>
+    <div class="demo-area">
+      <button class="btn btn-primary" hx-get="/api/poll" hx-target="#result1">
+        サーバー時刻を取得
+      </button>
+      <div id="result1" class="demo-result" style="margin-top:12px">← ボタンを押すとここに結果が表示</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== デモ2: hx-trigger ========== -->
+<div class="card">
+  <div class="card-header"><h2>⏱️ デモ2: hx-trigger (ポーリング)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;div hx-get="/api/poll"
+     hx-trigger="every 1s"
+     hx-swap="innerHTML"&gt;
+  00:00:00
+&lt;/div&gt;</code></pre>
+    <div class="info-box">hx-trigger="every 1s" で1秒ごとに自動でリクエスト。リアルタイム更新に使える</div>
+    <div class="demo-area">
+      <p class="text-muted">1秒ごとにサーバー時刻を自動取得:</p>
+      <div class="poll-display"
+        hx-get="/api/poll"
+        hx-trigger="every 1s"
+        hx-swap="innerHTML">
+        読込中...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== デモ3: hx-trigger (入力) ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔍 デモ3: hx-trigger (入力検索)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;input name="q"
+  hx-get="/api/search"
+  hx-trigger="keyup changed delay:300ms"
+  hx-target="#search-results"
+  placeholder="検索..." /&gt;
+&lt;ul id="search-results"&gt;&lt;/ul&gt;
+
+&lt;!-- 解説:
+  keyup changed  → 変化があった時のみ
+  delay:300ms    → デバウンス(300ms待つ)
+--&gt;</code></pre>
+    <div class="demo-area">
+      <input class="form-input"
+        name="q"
+        hx-get="/api/search"
+        hx-trigger="keyup changed delay:300ms"
+        hx-target="#search-results"
+        placeholder="フルーツを検索 (例: a, b, c...)" />
+      <ul id="search-results" class="search-list" style="margin-top:8px"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ========== デモ4: hx-swap beforeend (追加読み込み) ========== -->
+<div class="card">
+  <div class="card-header"><h2>➕ デモ4: hx-swap="beforeend" (追加読み込み)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- 「さらに読み込む」パターン --&gt;
+&lt;button
+  hx-get="/api/load-more?page=1"
+  hx-target="#card-container"
+  hx-swap="beforeend"      &lt;!-- 末尾に追加 --&gt;
+  hx-on::after-request="this.remove()"&gt;
+  さらに読み込む
+&lt;/button&gt;
+&lt;div id="card-container"&gt;&lt;/div&gt;</code></pre>
+    <div class="demo-area">
+      <div id="card-container" class="card-grid"></div>
+      <div class="mt-16">
+        <button class="btn btn-outline"
+          hx-get="/api/load-more?page=1"
+          hx-target="#card-container"
+          hx-swap="beforeend"
+          hx-on::after-request="this.remove()">
+          さらに読み込む
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== デモ5: hx-include ========== -->
+<div class="card">
+  <div class="card-header"><h2>📨 デモ5: hx-include (フォームを含める)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;input id="email-input" name="email" type="email" /&gt;
+
+&lt;!-- email-inputの値を含めてPOST --&gt;
+&lt;button
+  hx-post="/api/validate-email"
+  hx-include="#email-input"
+  hx-target="#validate-result"&gt;
+  検証
+&lt;/button&gt;
+&lt;span id="validate-result"&gt;&lt;/span&gt;</code></pre>
+    <div class="demo-area">
+      <div class="form-group">
+        <input id="email-input" class="form-input" name="email" type="email"
+          placeholder="メールアドレスを入力"
+          hx-post="/api/validate-email"
+          hx-trigger="keyup changed delay:400ms"
+          hx-target="#validate-result" />
+        <span id="validate-result" style="margin-top:4px;display:block"></span>
+      </div>
+      <button class="btn btn-secondary"
+        hx-post="/api/validate-email"
+        hx-include="#email-input"
+        hx-target="#validate-result">
+        今すぐ検証
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== デモ6: hx-vals ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔀 デモ6: hx-vals (追加パラメータ) & outerHTML</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- hx-vals でJSONパラメータを送信 --&gt;
+&lt;!-- hx-swap="outerHTML" でボタン自体を置換 --&gt;
+&lt;button
+  hx-post="/api/toggle"
+  hx-vals='{"state": "off"}'
+  hx-target="this"
+  hx-swap="outerHTML"&gt;
+  OFF
+&lt;/button&gt;</code></pre>
+    <div class="info-box">サーバーがボタンのHTMLを返して自分自身を置換。状態管理不要</div>
+    <div class="demo-area">
+      <p class="text-muted">クリックでON/OFFが切り替わります:</p>
+      <div class="mt-8">
+        <button class="btn btn-outline"
+          hx-post="/api/toggle"
+          hx-vals='{"state": "off"}'
+          hx-target="this"
+          hx-swap="outerHTML">
+          OFF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== hx-boost ========== -->
+<div class="card">
+  <div class="card-header"><h2>🚀 応用: hx-boost</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- body や nav に付けると子孫の全リンクをAjax化 --&gt;
+&lt;nav hx-boost="true"&gt;
+  &lt;a href="/page1"&gt;ページ1&lt;/a&gt;   &lt;!-- Ajax遷移 --&gt;
+  &lt;a href="/page2"&gt;ページ2&lt;/a&gt;   &lt;!-- Ajax遷移 --&gt;
+  &lt;a href="/page3" hx-boost="false"&gt;通常遷移&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+    <div class="info-box">
+      <strong>hx-boost="true"</strong>: リンクをクリックするとページ全体をリロードせず<span class="inline-code">body</span>だけ置換。MPAをSPA風に変換できる
+    </div>
+  </div>
+</div>
+
+<!-- ========== hx-on イベント ========== -->
+<div class="card">
+  <div class="card-header"><h2>📡 応用: hx-on (イベントハンドラ)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- htmx独自イベントをHTML属性で処理 --&gt;
+&lt;button
+  hx-get="/api/data"
+  hx-on::before-request="console.log('リクエスト前')"
+  hx-on::after-request="alert('完了！')"
+  hx-on::response-error="alert('エラー: ' + event.detail.xhr.status)"&gt;
+  データ取得
+&lt;/button&gt;
+
+&lt;!-- カスタムイベントのトリガー --&gt;
+&lt;div hx-trigger="myEvent from:body"
+     hx-get="/api/data"&gt;&lt;/div&gt;
+
+&lt;!-- JSからイベント発火 --&gt;
+&lt;script&gt;
+  htmx.trigger(document.body, 'myEvent');
+&lt;/script&gt;</code></pre>
+  </div>
+</div>
+
+<!-- ========== WebSocket / SSE ========== -->
+<div class="card">
+  <div class="card-header"><h2>🌐 応用: WebSocket / SSE (Server-Sent Events)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- Server-Sent Events --&gt;
+&lt;div hx-ext="sse"
+     sse-connect="/api/events"
+     sse-swap="message"&gt;
+  ここにリアルタイムデータが流れる
+&lt;/div&gt;
+
+&lt;!-- WebSocket --&gt;
+&lt;div hx-ext="ws"
+     ws-connect="/ws/chat"&gt;
+  &lt;form ws-send&gt;
+    &lt;input name="message" placeholder="メッセージ" /&gt;
+    &lt;button type="submit"&gt;送信&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;div id="messages"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    <div class="info-box warning">
+      WebSocket/SSEは <span class="inline-code">hx-ext</span> 拡張が必要です。<span class="inline-code">htmx-ext/sse.js</span> や <span class="inline-code">htmx-ext/ws.js</span> を別途読み込みます
+    </div>
+  </div>
+</div>

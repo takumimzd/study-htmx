@@ -1,0 +1,263 @@
+<div class="page-header">
+  <h1>🎨 UIコンポーネント</h1>
+  <p class="subtitle">htmxを使った実際に動くUIの実装例</p>
+</div>
+
+<!-- ========== ボタン ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔘 ボタン</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">htmxのボタンはHTTPメソッドに対応した属性で動作します。</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" hx-get="/api/poll" hx-target="#btn-result">Primary ボタン</button>
+      <button class="btn btn-secondary" hx-get="/api/poll" hx-target="#btn-result">Secondary</button>
+      <button class="btn btn-success" hx-get="/api/poll" hx-target="#btn-result">Success</button>
+      <button class="btn btn-danger" hx-get="/api/poll" hx-target="#btn-result">Danger</button>
+      <button class="btn btn-outline" hx-get="/api/poll" hx-target="#btn-result">Outline</button>
+    </div>
+    <div id="btn-result" class="demo-result">← ボタンをクリックするとここに結果が表示されます</div>
+
+    <div class="section-title">ローディングボタン</div>
+    <pre><code>&lt;button class="btn btn-primary"
+  hx-get="/api/poll"
+  hx-indicator="#spinner"&gt;
+  &lt;span id="spinner" class="htmx-indicator"&gt;⏳&lt;/span&gt;
+  データ取得
+&lt;/button&gt;</code></pre>
+    <div class="demo-area">
+      <button class="btn btn-primary"
+        hx-get="/api/poll"
+        hx-indicator="#spinner2"
+        hx-target="#indicator-result">
+        <span id="spinner2" class="htmx-indicator">⏳ </span>
+        データ取得
+      </button>
+      <div id="indicator-result" class="demo-result mt-8">← クリックしてローディングを確認</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== フォーム ========== -->
+<div class="card">
+  <div class="card-header"><h2>📋 フォーム</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">フォームはそのまま <span class="inline-code">hx-post</span> でAjax送信できます。</p>
+    <pre><code>&lt;form hx-post="/api/form" hx-target="#form-result" hx-swap="innerHTML"&gt;
+  &lt;input name="name" placeholder="名前" /&gt;
+  &lt;input name="email" type="email" placeholder="メール" /&gt;
+  &lt;textarea name="message"&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;送信&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+    <div class="demo-area">
+      <form hx-post="/api/form" hx-target="#form-result" hx-swap="innerHTML">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">名前 <span style="color:#fc8181">*</span></label>
+            <input class="form-input" name="name" placeholder="山田 太郎" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">メールアドレス <span style="color:#fc8181">*</span></label>
+            <input class="form-input" name="email" type="email" placeholder="taro@example.com"
+              hx-post="/api/validate-email"
+              hx-trigger="blur"
+              hx-target="#email-hint" />
+            <span id="email-hint" class="form-hint"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メッセージ</label>
+          <textarea class="form-input" name="message" rows="3" placeholder="お問い合わせ内容"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">送信する</button>
+        <button class="btn btn-outline" type="reset" style="margin-left:8px">リセット</button>
+      </form>
+      <div id="form-result" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== インライン編集 ========== -->
+<div class="card">
+  <div class="card-header"><h2>✏️ インライン編集</h2></div>
+  <div class="card-body">
+    <p style="margin-bottom:16px">クリックでその場で編集できるパターン。ダブルクリックでアクティブになります。</p>
+    <pre><code>&lt;!-- 表示状態 --&gt;
+&lt;span hx-get="/partials/edit-form"
+      hx-trigger="dblclick"
+      hx-target="this"
+      hx-swap="outerHTML"&gt;
+  編集するテキスト (ダブルクリック)
+&lt;/span&gt;</code></pre>
+    <div class="demo-area">
+      <p class="text-muted" style="margin-bottom:12px">以下のテキストをダブルクリックして編集:</p>
+      <div id="inline-edit-area">
+        <span
+          style="padding:8px 12px;background:#f7fafc;border-radius:6px;cursor:pointer;display:inline-block"
+          ondblclick="this.outerHTML='<input class=\'form-input\' style=\'width:300px\' value=\'編集可能なテキスト\' onblur=\'this.outerHTML=\'<span style=\\\'padding:8px 12px;background:#f7fafc;border-radius:6px;cursor:pointer;display:inline-block\\\' ondblclick=\\\'...\\\'>\'+ this.value +\'</span>\'\' />'">
+          編集可能なテキスト (ダブルクリック)
+        </span>
+      </div>
+      <p class="text-muted" style="margin-top:8px;font-size:0.8rem">※ 実際のhtmxではサーバーサイドでフォームHTMLを返す</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ダイアログ / モーダル ========== -->
+<div class="card">
+  <div class="card-header"><h2>💬 ダイアログ / モーダル</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;button
+  hx-get="/api/dialog-content"
+  hx-target="#dialog-box"
+  hx-on::after-request="
+    document.getElementById('dialog-overlay').classList.add('open')"&gt;
+  ダイアログを開く
+&lt;/button&gt;
+
+&lt;div id="dialog-overlay" class="dialog-overlay"
+     onclick="this.classList.remove('open')"&gt;
+  &lt;div id="dialog-box" class="dialog-box"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    <div class="demo-area">
+      <div class="btn-group">
+        <button class="btn btn-primary"
+          hx-get="/api/dialog-content"
+          hx-target="#dialog-box"
+          hx-on::after-request="document.getElementById('dialog-overlay').classList.add('open')">
+          ダイアログを開く
+        </button>
+        <button class="btn btn-outline"
+          onclick="document.getElementById('dialog-overlay').classList.remove('open')">
+          手動で閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== カード ========== -->
+<div class="card">
+  <div class="card-header"><h2>🃏 カードリスト (無限スクロール風)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- 最後のカードが画面に入ったら次を読み込む --&gt;
+&lt;div class="card-item"
+     hx-get="/api/more"
+     hx-trigger="revealed"   &lt;!-- ビューポートに入ったとき --&gt;
+     hx-swap="afterend"&gt;
+  コンテンツ
+&lt;/div&gt;</code></pre>
+    <div class="info-box">
+      <strong>hx-trigger="revealed"</strong> は要素がビューポートに入ったとき発火。無限スクロールの実装に使用します
+    </div>
+    <div class="card-grid" style="margin-top:16px">
+      <div class="card" style="margin:0">
+        <div class="card-body">
+          <h3 class="card-title">🍎 フルーツカード</h3>
+          <p>htmxで動的に生成されたカードです</p>
+          <span style="font-size:0.8rem;color:#667eea">タグ: フルーツ</span>
+        </div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="card-body">
+          <h3 class="card-title">🌸 花のカード</h3>
+          <p>htmxで動的に生成されたカードです</p>
+          <span style="font-size:0.8rem;color:#48bb78">タグ: 自然</span>
+        </div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="card-body">
+          <h3 class="card-title">⚡ テクノロジー</h3>
+          <p>htmxで動的に生成されたカードです</p>
+          <span style="font-size:0.8rem;color:#ed8936">タグ: Tech</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== テーブル ========== -->
+<div class="card">
+  <div class="card-header"><h2>📊 テーブル (検索・フィルタリング)</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;input name="q"
+  hx-get="/api/search"
+  hx-trigger="keyup changed delay:300ms"
+  hx-target="#table-body"
+  placeholder="検索..." /&gt;</code></pre>
+    <div class="demo-area">
+      <input class="form-input" name="q"
+        hx-get="/api/search"
+        hx-trigger="keyup changed delay:300ms"
+        hx-target="#search-table-result"
+        placeholder="フルーツを検索..."
+        style="margin-bottom:12px" />
+      <table class="table">
+        <thead><tr><th>#</th><th>名前</th><th>状態</th></tr></thead>
+        <tbody id="search-table-result">
+          <tr><td>1</td><td>Apple</td><td><span class="table tag">在庫あり</span></td></tr>
+          <tr><td>2</td><td>Banana</td><td><span class="table tag">在庫あり</span></td></tr>
+          <tr><td>3</td><td>Cherry</td><td><span class="table tag">在庫あり</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== アコーディオン ========== -->
+<div class="card">
+  <div class="card-header"><h2>🪗 アコーディオン</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;details&gt;
+  &lt;summary hx-get="/api/section1" hx-target="#content1"
+           hx-trigger="toggle[open]"&gt;
+    セクション1 (クリックで開く)
+  &lt;/summary&gt;
+  &lt;div id="content1"&gt;読み込み中...&lt;/div&gt;
+&lt;/details&gt;</code></pre>
+    <div class="demo-area">
+      <details style="margin-bottom:8px;border:1px solid #e2e8f0;border-radius:8px;padding:12px">
+        <summary style="cursor:pointer;font-weight:600;padding:4px 0">htmxとは何ですか？</summary>
+        <div style="padding-top:12px;color:#4a5568;font-size:0.9rem">
+          htmxはHTML属性だけでAjaxリクエスト、CSS遷移、WebSocket、SSEを扱えるようにするJavaScriptライブラリです。
+        </div>
+      </details>
+      <details style="margin-bottom:8px;border:1px solid #e2e8f0;border-radius:8px;padding:12px">
+        <summary style="cursor:pointer;font-weight:600;padding:4px 0">他フレームワークとの違いは？</summary>
+        <div style="padding-top:12px;color:#4a5568;font-size:0.9rem">
+          ReactやVueはJavaScriptで状態を管理してJSONを受け取りますが、htmxはサーバーがHTMLフラグメントを返す「ハイパーメディア駆動」のアプローチです。
+        </div>
+      </details>
+      <details style="border:1px solid #e2e8f0;border-radius:8px;padding:12px">
+        <summary style="cursor:pointer;font-weight:600;padding:4px 0">学習コストはどのくらい？</summary>
+        <div style="padding-top:12px;color:#4a5568;font-size:0.9rem">
+          HTMLとCSSの基礎があれば数時間で習得可能です。Reactの学習コストと比べると非常に低いです。
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ========== トースト通知 ========== -->
+<div class="card">
+  <div class="card-header"><h2>🔔 通知 / アラート</h2></div>
+  <div class="card-body">
+    <pre><code>&lt;!-- hx-swap="outerHTML" でアラート自体を置換 --&gt;
+&lt;div class="alert alert-info"
+     hx-get="/api/dismiss"
+     hx-trigger="click"
+     hx-swap="outerHTML"&gt;
+  ✕ クリックで閉じる通知
+&lt;/div&gt;</code></pre>
+    <div class="demo-area">
+      <div id="alert-container">
+        <div class="alert alert-info">ℹ️ これは情報アラートです</div>
+        <div class="alert alert-success">✅ 操作が成功しました</div>
+        <div class="alert alert-error">❌ エラーが発生しました</div>
+      </div>
+      <button class="btn btn-sm btn-outline mt-8"
+        onclick="document.getElementById('alert-container').innerHTML='<div class=\'alert alert-info\'>ℹ️ これは情報アラートです</div><div class=\'alert alert-success\'>✅ 操作が成功しました</div><div class=\'alert alert-error\'>❌ エラーが発生しました</div>'">
+        アラートをリセット
+      </button>
+    </div>
+  </div>
+</div>

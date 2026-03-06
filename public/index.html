@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>htmx 学習プロジェクト</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- サイドバー (ナビゲーション) -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h1>htmx 学習</h1>
+        <div class="version">v1.9.12</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">学習コンテンツ</div>
+          <a class="nav-link active" id="nav-overview"
+            hx-get="/partials/overview"
+            hx-target="#page-content"
+            hx-push-url="/overview"
+            hx-swap="innerHTML"
+            onclick="setActive(this)">
+            <span class="icon">📖</span> htmxとは
+          </a>
+          <a class="nav-link" id="nav-syntax"
+            hx-get="/partials/syntax"
+            hx-target="#page-content"
+            hx-push-url="/syntax"
+            hx-swap="innerHTML"
+            onclick="setActive(this)">
+            <span class="icon">⚙️</span> 基本構文・応用
+          </a>
+          <a class="nav-link" id="nav-ui"
+            hx-get="/partials/ui"
+            hx-target="#page-content"
+            hx-push-url="/ui"
+            hx-swap="innerHTML"
+            onclick="setActive(this)">
+            <span class="icon">🎨</span> UIコンポーネント
+          </a>
+          <a class="nav-link" id="nav-routing"
+            hx-get="/partials/routing"
+            hx-target="#page-content"
+            hx-push-url="/routing"
+            hx-swap="innerHTML"
+            onclick="setActive(this)">
+            <span class="icon">🗺️</span> ルーティング解説
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ローディングバー -->
+    <div id="loading-bar" class="loading-bar htmx-indicator"></div>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <div class="content-area">
+        <div id="page-content"
+          hx-get="/partials/overview"
+          hx-trigger="load"
+          hx-swap="innerHTML">
+          <p>読み込み中...</p>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <div id="dialog-overlay" class="dialog-overlay" onclick="closeDialog(event)">
+    <div id="dialog-box" class="dialog-box" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <script>
+    // アクティブナビゲーション
+    function setActive(el) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ブラウザの戻る/進む対応
+    window.addEventListener('popstate', () => {
+      const path = location.pathname.replace('/', '') || 'overview';
+      const map = { overview: 'nav-overview', syntax: 'nav-syntax', ui: 'nav-ui', routing: 'nav-routing' };
+      const navId = map[path];
+      if (navId) {
+        const el = document.getElementById(navId);
+        if (el) { el.click(); }
+      }
+    });
+
+    // ダイアログ
+    function openDialog(content) {
+      document.getElementById('dialog-box').innerHTML = content;
+      document.getElementById('dialog-overlay').classList.add('open');
+    }
+    function closeDialog(e) {
+      if (!e || e.target === document.getElementById('dialog-overlay')) {
+        document.getElementById('dialog-overlay').classList.remove('open');
+      }
+    }
+
+    // htmx after-request でダイアログを開く
+    document.addEventListener('htmx:afterRequest', function(e) {
+      if (e.detail.elt.dataset.dialog) {
+        openDialog(e.detail.xhr.responseText);
+      }
+    });
+  </script>
+</body>
+</html>
